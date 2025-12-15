@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajribalar Boshqaruvi</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .card {
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .experience-badge {
+            font-size: 0.8rem;
+        }
+        .type-work { background-color: #0d6efd; }
+        .type-education { background-color: #198754; }
+        .type-summary { background-color: #6c757d; }
+        .admin-btn {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+            color: white;
+        }
+        .admin-btn:hover {
+            background-color: #5a32a3;
+            border-color: #5a32a3;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+        .form-control:focus {
+            border-color: #6f42c1;
+            box-shadow: 0 0 0 0.2rem rgba(111, 66, 193, 0.25);
+        }
+        .form-check-input:checked {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <!-- Qo'shilgan qism: Navigatsiya paneli -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <a href="{% url 'admin_panel' %}" class="btn admin-btn me-3">
+                    <i class="fas fa-arrow-left"></i> Admin Panelga Qaytish
+                </a>
+                <h2 class="d-inline-block mb-0">
+                    <i class="fas fa-briefcase"></i> Tajribalar Boshqaruvi
+                </h2>
+            </div>
+            <a href="{% url 'experiences_list' %}" class="btn btn-outline-info">
+                <i class="fas fa-eye"></i> Faqat Ko'rish
+            </a>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Qo'shish Formasi -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    {% if is_edit %}
+                        <i class="fas fa-edit"></i> Tajribani Tahrirlash
+                    {% else %}
+                        <i class="fas fa-plus"></i> Yangi Tajriba Qo'shish
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tajriba Turi</label>
+                            {{ form.experience_type }}
+                            {% if form.experience_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.experience_type.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">Tartib Raqami</label>
+                            {{ form.order }}
+                            <small class="form-text text-muted">Kichik raqamlar birinchi ko'rinadi</small>
+                            {% if form.order.errors %}
+                                <div class="text-danger small mt-1">{{ form.order.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="form-check mt-2">
+                                {{ form.current }}
+                                <label class="form-check-label" for="{{ form.current.id_for_label }}">
+                                    Hozirgi ish
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Sarlavha</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Kompaniya/O'quv Muassasasi</label>
+                            {{ form.company }}
+                            <small class="form-text text-muted">Ish tajribasi uchun kompaniya, ta'lim uchun o'quv muassasasi</small>
+                            {% if form.company.errors %}
+                                <div class="text-danger small mt-1">{{ form.company.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Boshlanish Sanasi</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.start_date.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Tugash Sanasi</label>
+                            {{ form.end_date }}
+                            <small class="form-text text-muted">Agar "Hozirgi ish" belgilansa, bo'sh qoldiring</small>
+                            {% if form.end_date.errors %}
+                                <div class="text-danger small mt-1">{{ form.end_date.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tavsif</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        {% if is_edit %}
+                            <a href="{% url 'edit_experiences' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Bekor qilish
+                            </a>
+                        {% else %}
+                            <div></div> <!-- Bo'sh div -->
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save"></i>
+                            {% if is_edit %}Yangilash{% else %}Qo'shish{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Mavjud Tajribalar -->
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Mavjud Tajribalar
+                    <span class="badge bg-light text-dark ms-2">{{ experiences.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if experiences %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th width="5%">Tartib</th>
+                                    <th width="10%">Turi</th>
+                                    <th width="25%">Sarlavha</th>
+                                    <th width="20%">Kompaniya</th>
+                                    <th width="20%">Sanasi</th>
+                                    <th width="20%">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exp in experiences %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-dark rounded-pill">{{ exp.order }}</span>
+                                    </td>
+                                    <td>
+                                        {% if exp.experience_type == 'work' %}
+                                            <span class="badge type-work rounded-pill">Ish</span>
+                                        {% elif exp.experience_type == 'education' %}
+                                            <span class="badge type-education rounded-pill">Ta'lim</span>
+                                        {% else %}
+                                            <span class="badge type-summary rounded-pill">Ma'lumot</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ exp.title }}</strong>
+                                        {% if exp.description %}
+                                            <br>
+                                            <small class="text-muted">{{ exp.description|truncatewords:10 }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ exp.company|default:"-" }}</td>
+                                    <td>
+                                        {{ exp.start_date|date:"Y-m" }} -
+                                        {% if exp.current %}
+                                            <span class="badge bg-success rounded-pill">Hozir</span>
+                                        {% else %}
+                                            {{ exp.end_date|date:"Y-m" }}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'edit_experience' exp.pk %}" class="btn btn-outline-primary" title="Tahrirlash">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal{{ exp.pk }}"
+                                                    title="O'chirish">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+
+                                        <!-- O'chirish Modal -->
+                                        <div class="modal fade" id="deleteModal{{ exp.pk }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header bg-danger text-white">
+                                                        <h5 class="modal-title">
+                                                            <i class="fas fa-trash-alt me-2"></i>Tajribani O'chirish
+                                                        </h5>
+                                                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="alert alert-warning">
+                                                            <i class="fas fa-exclamation-triangle me-2"></i>
+                                                            <strong>Diqqat!</strong> Ushbu amalni ortga qaytarib bo'lmaydi.
+                                                        </div>
+                                                        <p>Haqiqatan ham <strong>"{{ exp.title }}"</strong> tajribasini o'chirmoqchimisiz?</p>
+                                                        <div class="card">
+                                                            <div class="card-body bg-light">
+                                                                <small>
+                                                                    <strong>Turi:</strong> {{ exp.get_experience_type_display }}<br>
+                                                                    <strong>Kompaniya:</strong> {{ exp.company|default:"Mavjud emas" }}<br>
+                                                                    <strong>Sanasi:</strong> {{ exp.start_date|date:"Y-m" }} -
+                                                                    {% if exp.current %}
+                                                                        Hozirgacha
+                                                                    {% else %}
+                                                                        {{ exp.end_date|date:"Y-m" }}
+                                                                    {% endif %}
+                                                                </small>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                            <i class="fas fa-times me-1"></i> Bekor qilish
+                                                        </button>
+                                                        <form method="post" action="{% url 'delete_experience' exp.pk %}" class="d-inline">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">
+                                                                <i class="fas fa-trash me-1"></i> Ha, o'chirish
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Hech qanday tajriba mavjud emas</h5>
+                        <p class="text-muted">Yangi tajriba qo'shish uchun yuqoridagi formani to'ldiring</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-4 pt-3 border-top text-center text-muted">
+            <small>
+                <i class="fas fa-copyright"></i> Tajribalar Boshqaruvi Paneli
+                | <a href="/admin/" class="text-decoration-none">
+                    <i class="fas fa-external-link-alt"></i> Admin Paneli
+                </a>
+            </small>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+    // JavaScript for toggling end date based on current checkbox
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentCheckbox = document.querySelector('#id_current');
+        const endDateInput = document.querySelector('#id_end_date');
+
+        if (currentCheckbox && endDateInput) {
+            function toggleEndDate() {
+                if (currentCheckbox.checked) {
+                    endDateInput.value = '';
+                    endDateInput.disabled = true;
+                    endDateInput.style.backgroundColor = '#f8f9fa';
+                    endDateInput.style.cursor = 'not-allowed';
+                } else {
+                    endDateInput.disabled = false;
+                    endDateInput.style.backgroundColor = '';
+                    endDateInput.style.cursor = '';
+                }
+            }
+
+            currentCheckbox.addEventListener('change', toggleEndDate);
+            toggleEndDate(); // Initial check
+        }
+
+        // Clear form after successful submission (except for edit mode)
+        {% if not is_edit %}
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function() {
+                    // Faqat yangi qo'shishda formani tozalash
+                    if (!window.location.href.includes('/edit/')) {
+                        setTimeout(function() {
+                            if (!document.querySelector('.alert-danger')) {
+                                form.reset();
+                                toggleEndDate(); // Reset holatda ham end date ni disable qilish
+                            }
+                        }, 100);
+                    }
+                });
+            }
+        {% endif %}
+    });
+    </script>
+</body>
+</html>

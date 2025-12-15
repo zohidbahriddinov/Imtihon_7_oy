@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Resume - {{ profile.full_name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 10px;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+
+        .page-wrapper {
+            width: 210mm;
+            height: 297mm;
+            position: relative;
+        }
+
+        table.main-table {
+            width: 100%;
+            height: 297mm;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .sidebar-cell {
+            width: 33%;
+            background: #1a1a1a;
+            color: white;
+            padding: 25px 18px 25px 18px;
+            vertical-align: top;
+            height: 297mm;
+        }
+
+        .content-cell {
+            width: 67%;
+            padding: 25px 22px;
+            vertical-align: top;
+            background: white;
+        }
+
+        /* Sidebar Styles */
+        .profile-section {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .profile-image {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            display: block;
+            margin: 0 auto 12px;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .profile-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-title {
+            font-size: 11px;
+            opacity: 0.85;
+            letter-spacing: 0.3px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-item {
+            margin-bottom: 8px;
+            font-size: 9px;
+            line-height: 1.4;
+        }
+
+        .contact-icon {
+            display: inline-block;
+            width: 16px;
+            margin-right: 6px;
+            font-size: 10px;
+        }
+
+        .contact-text {
+            display: inline;
+            word-break: break-word;
+            opacity: 0.9;
+        }
+
+        .skill-item {
+            margin-bottom: 10px;
+        }
+
+        .skill-name {
+            font-size: 9.5px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .skill-name span {
+            float: right;
+            opacity: 0.8;
+        }
+
+        .skill-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .skill-progress {
+            height: 4px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        /* Content Styles */
+        .main-section {
+            margin-bottom: 20px;
+        }
+
+        .main-section-title {
+            font-size: 15px;
+            font-weight: bold;
+            color: #1a1a1a;
+            margin-bottom: 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #1a1a1a;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .bio-text {
+            font-size: 10px;
+            line-height: 1.5;
+            text-align: justify;
+            color: #444;
+            margin-bottom: 10px;
+        }
+
+        .stats-container {
+            margin: 12px 0;
+        }
+
+        table.stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 8px;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-number {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1a1a1a;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .stat-label {
+            font-size: 7px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .experience-item,
+        .education-item {
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .experience-item:last-child,
+        .education-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-header {
+            margin-bottom: 6px;
+        }
+
+        .item-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #1a1a1a;
+            display: inline-block;
+            width: 65%;
+        }
+
+        .item-period {
+            font-size: 8px;
+            color: #666;
+            background: #f5f5f5;
+            padding: 2px 8px;
+            border-radius: 8px;
+            float: right;
+            border: 1px solid #e0e0e0;
+        }
+
+        .item-company {
+            font-size: 10.5px;
+            color: #1a1a1a;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .item-description {
+            font-size: 9.5px;
+            color: #444;
+            line-height: 1.5;
+            margin-top: 5px;
+        }
+
+        .tech-tags {
+            margin-top: 6px;
+        }
+
+        .tech-tag {
+            display: inline-block;
+            background: #1a1a1a;
+            color: white;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 8px;
+            margin-right: 4px;
+            margin-bottom: 3px;
+        }
+
+        .achievements-list {
+            margin-top: 6px;
+            padding-left: 12px;
+        }
+
+        .achievements-list li {
+            font-size: 9px;
+            color: #444;
+            margin-bottom: 2px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <table class="main-table">
+            <tr>
+                <td class="sidebar-cell">
+                    <div class="profile-section">
+                        {% if profile.profile_image %}
+                        <img src="{{ profile.profile_image.url }}" alt="Profile" class="profile-image">
+                        {% endif %}
+                        <div class="profile-name">{{ profile.full_name }}</div>
+                        <div class="profile-title">{{ profile.title }}</div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-title">Contact</div>
+                        {% if profile.email %}
+                        <div class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <span class="contact-text">{{ profile.email }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if profile.phone %}
+                        <div class="contact-item">
+                            <span class="contact-icon">📱</span>
+                            <span class="contact-text">{{ profile.phone }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if profile.github %}
+                        <div class="contact-item">
+                            <span class="contact-icon">🐙</span>
+                            <span class="contact-text">{{ profile.github }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if profile.linkedin %}
+                        <div class="contact-item">
+                            <span class="contact-icon">💼</span>
+                            <span class="contact-text">{{ profile.linkedin }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if profile.city %}
+                        <div class="contact-item">
+                            <span class="contact-icon">📍</span>
+                            <span class="contact-text">{{ profile.city }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-title">Skills</div>
+                        {% for skill in skills %}
+                        <div class="skill-item">
+                            <div class="skill-name">
+                                {{ skill.name }}
+                                <span>{{ skill.percentage }}%</span>
+                            </div>
+                            <div class="skill-bar">
+                                <div class="skill-progress" style="width: {{ skill.percentage }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if services %}
+                    <div class="sidebar-section">
+                        <div class="section-title">Services</div>
+                        {% for service in services %}
+                        <div class="contact-item">
+                            <span class="contact-icon">{{ service.icon_class }}</span>
+                            <span class="contact-text">{{ service.title }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </td>
+
+                <td class="content-cell">
+                    <div class="main-section">
+                        <div class="main-section-title">Professional Summary</div>
+                        {% if profile.short_bio %}
+                        <div class="bio-text">{{ profile.short_bio }}</div>
+                        {% endif %}
+
+                        {% if profile.detailed_bio %}
+                        <div class="bio-text">{{ profile.detailed_bio }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="main-section">
+                        <div class="stats-container">
+                            <table class="stats-table" cellspacing="5">
+                                <tr>
+                                    <td class="stat-box">
+                                        <span class="stat-number">{{ skills|length }}+</span>
+                                        <span class="stat-label">Technologies</span>
+                                    </td>
+                                    <td class="stat-box">
+                                        <span class="stat-number">
+                                            {% with work_experience=experiences|first %}
+                                                {% if work_experience %}
+                                                    {{ work_experience.years_experience }}+
+                                                {% else %}
+                                                    1+
+                                                {% endif %}
+                                            {% endwith %}
+                                        </span>
+                                        <span class="stat-label">Years Exp</span>
+                                    </td>
+                                    <td class="stat-box">
+                                        <span class="stat-number">{{ portfolio_items|length }}+</span>
+                                        <span class="stat-label">Projects</span>
+                                    </td>
+                                    <td class="stat-box">
+                                        <span class="stat-number">∞</span>
+                                        <span class="stat-label">Learning</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    {% if work_experiences %}
+                    <div class="main-section">
+                        <div class="main-section-title">Work Experience</div>
+                        {% for exp in work_experiences %}
+                        <div class="experience-item">
+                            <div class="item-header">
+                                <span class="item-title">{{ exp.title }}</span>
+                                <span class="item-period">
+                                    {{ exp.start_date|date:"M Y" }} -
+                                    {% if exp.current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                            </div>
+                            {% if exp.company %}
+                            <div class="item-company">{{ exp.company }}</div>
+                            {% endif %}
+                            <div class="item-description">{{ exp.description }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if education_experiences %}
+                    <div class="main-section">
+                        <div class="main-section-title">Education</div>
+                        {% for edu in education_experiences %}
+                        <div class="education-item">
+                            <div class="item-header">
+                                <span class="item-title">{{ edu.title }}</span>
+                                <span class="item-period">
+                                    {{ edu.start_date|date:"M Y" }} -
+                                    {% if edu.current %}Present{% else %}{{ edu.end_date|date:"M Y" }}{% endif %}
+                                </span>
+                            </div>
+                            {% if edu.company %}
+                            <div class="item-company">{{ edu.company }}</div>
+                            {% endif %}
+                            <div class="item-description">{{ edu.description }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if portfolio_items %}
+                    <div class="main-section">
+                        <div class="main-section-title">Portfolio Highlights</div>
+                        {% for item in portfolio_items|slice:":3" %}
+                        <div class="experience-item">
+                            <div class="item-header">
+                                <span class="item-title">{{ item.title }}</span>
+                                <span class="item-period">{{ item.date_created|date:"M Y" }}</span>
+                            </div>
+                            <div class="item-company">{{ item.category.name }}</div>
+                            <div class="item-description">{{ item.short_description }}</div>
+                            {% if item.technologies_used %}
+                            <div class="tech-tags">
+                                {% for tech in item.get_technologies_list %}
+                                <span class="tech-tag">{{ tech }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>
